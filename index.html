@@ -26,20 +26,21 @@
   h1 span{color:#569cd6}
   header .file{color:var(--dim); font-size:12px; font-family:ui-monospace,Menlo,Consolas,monospace}
 
-  .chips{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
+  .chips{display:flex; flex-wrap:wrap; gap:5px; padding:2px 2px 5px}
   .chips button{
     flex:0 0 auto; background:var(--panel); color:var(--txt); border:1px solid var(--line);
-    border-radius:6px; padding:0 11px; height:36px; font-size:13px; font-family:inherit;
+    border-radius:6px; padding:0 9px; height:33px; font-size:12.5px; font-family:inherit;
     white-space:nowrap;
   }
+  .hint{color:var(--dim); font-size:11px; margin:0 2px 6px}
+  .hint code{font-family:ui-monospace,Menlo,Consolas,monospace; color:#ce9178; font-size:11px}
   .chips button:active{background:#37373d}
   .chips button.mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px}
   .chips button.key{min-width:46px; padding:0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#ce9178; border-color:#4b4b4b}
 
   .editor{
     background:var(--panel2); border:1px solid var(--line); border-radius:8px;
-    overflow:hidden; height:46vh; min-height:240px;
+    overflow:hidden; height:40vh; min-height:200px;
   }
   #editor{height:100%}
   #editor .cm-editor{height:100%}
@@ -138,6 +139,8 @@
   <button data-snip="main">main</button>
 </div>
 
+<div class="hint">Tap a snippet to insert it &middot; or type <code>for</code> and press <code>Tab</code></div>
+
 <div class="editor">
   <div id="editor"></div>
 </div>
@@ -194,6 +197,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js"></script>
+<script src="./app2.js"></script>
 </body>
 </html>
