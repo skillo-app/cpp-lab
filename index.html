@@ -40,7 +40,7 @@
 
   .editor{
     background:var(--panel2); border:1px solid var(--line); border-radius:8px;
-    overflow:hidden; height:40vh; min-height:200px;
+    overflow:hidden; height:33vh; min-height:170px;
   }
   #editor{height:100%}
   #editor .cm-editor{height:100%}
@@ -69,6 +69,10 @@
     font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px;
     text-align:left; resize:vertical; outline:none;
   }
+  #stdinBox{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:2px 10px; margin:8px 0}
+  #stdinBox summary{font-size:14px; font-weight:600; color:var(--txt)}
+  #stdinBox .stdinhint{color:var(--dim); font-size:11.5px; line-height:1.45; margin:6px 0 2px; text-align:left}
+  #stdinBox .stdinhint code{font-family:ui-monospace,Menlo,Consolas,monospace; color:#ce9178; font-size:11px}
   .ex-row{display:flex; flex-wrap:wrap; gap:6px}
   .ex-row button{
     background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:6px;
@@ -163,10 +167,11 @@
   <button data-ins=" + 1" class="wide">+1</button>
 </div>
 
-<details id="stdinBox">
+<details id="stdinBox" open>
   <summary>Program input (stdin)</summary>
   <div class="body">
-    <textarea id="stdin" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="One value per line, e.g.&#10;3 4" aria-label="Program input"></textarea>
+    <textarea id="stdin" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="e.g. 11" aria-label="Program input"></textarea>
+    <p class="stdinhint">If your program reads with <code>cin &gt;&gt; n</code>, type the number here before you tap Run. One value per line, in the same order the program reads them.</p>
   </div>
 </details>
 
@@ -199,7 +204,7 @@
 
 <script>
 (function () {
-  var BUILD = "6";
+  var BUILD = "7";
   var shown = false;
   function show(msg) {
     if (shown || !document.body) return;
@@ -243,6 +248,6 @@
   }, 8000);
 })();
 </script>
-<script src="./app5.js?v=6"></script>
+<script src="./app5.js?v=7"></script>
 </body>
 </html>
