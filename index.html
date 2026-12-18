@@ -197,6 +197,52 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app4.js"></script>
+<script>
+(function () {
+  var BUILD = "5";
+  var shown = false;
+  function show(msg) {
+    if (shown || !document.body) return;
+    shown = true;
+    var b = document.createElement("div");
+    b.setAttribute("style", "position:fixed;left:0;right:0;top:0;z-index:9999;background:#5a1d1d;color:#fff;font:13px/1.5 system-ui,-apple-system,sans-serif;padding:10px 12px;border-bottom:1px solid #f14c4c;text-align:left");
+    var t = document.createElement("div");
+    t.textContent = "The app script did not start. " + msg;
+    var r = document.createElement("button");
+    r.textContent = "Reload";
+    r.setAttribute("style", "margin-top:8px;background:#f14c4c;color:#fff;border:0;border-radius:4px;padding:6px 12px;font:inherit");
+    r.onclick = function () { location.replace(location.pathname + "?r=" + Date.now()); };
+    b.appendChild(t);
+    b.appendChild(r);
+    document.body.appendChild(b);
+  }
+  window.__cpplabFail = show;
+  window.addEventListener("error", function (e) {
+    if (e && e.target && e.target.tagName === "SCRIPT") {
+      show("Could not load " + (e.target.getAttribute("src") || "the script") + ".");
+    } else if (e && e.message) {
+      show("Error: " + e.message);
+    }
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e && e.reason;
+    show("Error: " + ((r && r.message) || r));
+  });
+  try {
+    if (location.search.indexOf("b=") === -1) {
+      fetch("build.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+        return r.ok ? r.text() : "";
+      }).then(function (v) {
+        v = (v || "").trim();
+        if (v && v !== BUILD) location.replace(location.pathname + "?b=" + encodeURIComponent(v));
+      }).catch(function () {});
+    }
+  } catch (err) {}
+  setTimeout(function () {
+    if (!window.__CPPLAB_READY) show("Still not running after 8 seconds.");
+  }, 8000);
+})();
+</script>
+<script src="./app5.js?v=5"></script>
 </body>
 </html>
