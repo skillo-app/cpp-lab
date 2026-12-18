@@ -199,7 +199,7 @@
 
 <script>
 (function () {
-  var BUILD = "5";
+  var BUILD = "6";
   var shown = false;
   function show(msg) {
     if (shown || !document.body) return;
@@ -234,7 +234,7 @@
         return r.ok ? r.text() : "";
       }).then(function (v) {
         v = (v || "").trim();
-        if (v && v !== BUILD) location.replace(location.pathname + "?b=" + encodeURIComponent(v));
+        if (v && v !== BUILD && v.length <= 12 && /^[A-Za-z0-9._-]+$/.test(v)) location.replace(location.pathname + "?b=" + encodeURIComponent(v));
       }).catch(function () {});
     }
   } catch (err) {}
@@ -243,6 +243,6 @@
   }, 8000);
 })();
 </script>
-<script src="./app5.js?v=5"></script>
+<script src="./app5.js?v=6"></script>
 </body>
 </html>
