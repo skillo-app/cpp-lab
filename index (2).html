@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>مختبر C++ — اكتب وشغّل من الموبايل</title>
+<style>
+  :root{
+    --bg:#0b1220; --card:#131c2e; --card2:#0e1727; --line:#22304a;
+    --txt:#e7edf7; --dim:#93a3bb; --accent:#22c55e; --accent2:#3b82f6;
+    --bad:#f87171; --warn:#fbbf24; --ok:#4ade80;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:16px; line-height:1.5;
+    padding:12px 12px calc(20px + env(safe-area-inset-bottom));
+    max-width:780px; margin:0 auto;
+    -webkit-text-size-adjust:100%;
+  }
+  header{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:2px 0 10px}
+  h1{font-size:19px; margin:0; letter-spacing:.2px}
+  h1 span{color:var(--accent)}
+  header .sub{color:var(--dim); font-size:12.5px; margin:0}
+
+  .snippets{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:4px; scrollbar-width:none}
+  .snippets::-webkit-scrollbar{display:none}
+  .snippets button{
+    flex:0 0 auto; background:var(--card); color:var(--txt); border:1px solid var(--line);
+    border-radius:999px; padding:8px 12px; font-size:13px; font-family:inherit; min-height:38px;
+  }
+  .snippets button:active{background:#1b2740}
+
+  .editor{
+    position:relative; background:var(--card2); border:1px solid var(--line);
+    border-radius:12px; overflow:hidden; height:46vh; min-height:250px;
+  }
+  #editor{height:100%; overflow:hidden}
+  #editor .cm-editor{height:100%}
+  #editor .cm-editor.cm-focused{outline:none}
+
+  .hintbar{
+    display:flex; align-items:center; gap:6px; color:var(--dim);
+    font-size:11.5px; margin:6px 2px 2px;
+  }
+  .hintbar button{
+    background:none; border:0; color:var(--accent2); font-family:inherit;
+    font-size:11.5px; padding:0; text-decoration:underline;
+  }
+
+  .symbols{display:flex; gap:6px; overflow-x:auto; padding:8px 0; scrollbar-width:none}
+  .symbols::-webkit-scrollbar{display:none}
+  .symbols button{
+    flex:0 0 auto; min-width:40px; min-height:40px; padding:0 10px;
+    background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:9px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px;
+  }
+  .symbols button:active{background:#1b2740}
+  .symbols .wide{min-width:52px; font-size:13px; font-family:inherit}
+
+  details.stdin{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:0 12px; margin-bottom:10px}
+  details.stdin summary{cursor:pointer; padding:10px 0; font-size:14px; color:var(--dim); list-style:none}
+  details.stdin summary::-webkit-details-marker{display:none}
+  details.stdin summary::before{content:"▸ "; color:var(--accent2)}
+  details.stdin[open] summary::before{content:"▾ "}
+  #stdin{
+    display:block; width:100%; min-height:64px; margin:0 0 8px; padding:10px;
+    background:var(--card2); color:var(--txt); border:1px solid var(--line); border-radius:9px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px;
+    direction:ltr; text-align:left; resize:vertical; outline:none;
+  }
+  .hint{color:var(--dim); font-size:12px; margin:0 0 12px}
+
+  .actions{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+  .actions button{
+    flex:1 1 auto; min-height:48px; border-radius:11px; border:1px solid var(--line);
+    background:var(--card); color:var(--txt); font-family:inherit; font-size:15px; font-weight:600;
+  }
+  .actions button:active{transform:translateY(1px)}
+  #run{background:var(--accent); color:#04210f; border-color:transparent; flex:2 1 140px}
+  #run:disabled{opacity:.6}
+  .actions button.ghost{font-weight:500; color:var(--dim)}
+
+  .out{background:var(--card2); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .status{
+    padding:10px 12px; font-size:14px; font-weight:600;
+    display:flex; align-items:center; gap:8px; justify-content:space-between;
+  }
+  .status .meta{font-weight:400; font-size:12px; color:var(--dim); font-family:ui-monospace,Menlo,monospace}
+  .status.idle{color:var(--dim)}
+  .status.busy{color:var(--accent2)}
+  .status.ok{color:var(--ok)}
+  .status.warn{color:var(--warn)}
+  .status.bad{color:var(--bad)}
+
+  .block{padding:10px 12px; border-top:1px solid var(--line)}
+  .block h2{margin:0 0 6px; font-size:12px; font-weight:700; letter-spacing:.3px; color:var(--dim)}
+  .block pre{
+    margin:0; padding:10px; border-radius:9px; background:#0a1120;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+    direction:ltr; text-align:left; max-height:46vh; overflow:auto;
+  }
+  .block.err pre{color:#fecaca}
+  .block.empty pre{color:var(--dim)}
+
+  .privacy{color:var(--dim); font-size:11.5px; line-height:1.6; margin:12px 2px 0; text-align:center}
+  .toast{
+    position:fixed; inset-inline:0; bottom:24px; margin:auto; width:max-content; max-width:80%;
+    background:#1f2b44; color:var(--txt); border:1px solid var(--line);
+    padding:10px 16px; border-radius:999px; font-size:14px;
+    opacity:0; pointer-events:none; transition:opacity .18s; z-index:9;
+  }
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>مختبر <span dir="ltr" style="display:inline-block">C++</span></h1>
+  <p class="sub">اكتب وشغّل من الموبايل</p>
+</header>
+
+<div class="snippets" id="snippets">
+  <button data-snip="hello">مرحبًا</button>
+  <button data-snip="loop">لوب for</button>
+  <button data-snip="ifelse">if / else</button>
+  <button data-snip="array">مصفوفة</button>
+  <button data-snip="sum">إدخال + مجموع</button>
+</div>
+
+<div class="editor">
+  <div id="editor"></div>
+</div>
+<div class="hintbar">
+  <span>اكتب</span><code>for</code><span>أو</span><code>main</code><span>وبعدين</span><code>Tab</code>
+  <span>هتلاقي الكود جاهز.</span>
+  <button id="runHint" type="button">إزاي؟</button>
+</div>
+
+<div class="symbols" id="symbols">
+  <button data-ins="{" aria-label="قوس فتح">&#123;</button>
+  <button data-ins="}">&#125;</button>
+  <button data-ins="(">(</button>
+  <button data-ins=")">)</button>
+  <button data-ins=";">;</button>
+  <button data-ins="&quot;">&quot;</button>
+  <button data-ins="&lt;">&lt;</button>
+  <button data-ins="&gt;">&gt;</button>
+  <button data-ins="#">#</button>
+  <button data-ins="==">==</button>
+  <button data-ins="cin &gt;&gt; " class="wide">cin</button>
+  <button data-ins="cout &lt;&lt; " class="wide">cout</button>
+  <button data-ins="endl" class="wide">endl</button>
+  <button data-ins=" + 1" class="wide">+1</button>
+</div>
+
+<details class="stdin" id="stdinBox">
+  <summary>إدخال للبرنامج (cin) — اكتب كل قيمة في سطر</summary>
+  <textarea id="stdin" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="مثال:&#10;3 4" aria-label="إدخال البرنامج"></textarea>
+  <p class="hint">لو الكود فيه <code>cin</code> اكتب القيم هنا الأول.</p>
+</details>
+
+<div class="actions">
+  <button id="run">▶ شغّل</button>
+  <button id="clear" class="ghost">مسح الخرج</button>
+  <button id="copy" class="ghost">نسخ الكود</button>
+</div>
+
+<section class="out" id="out">
+  <div class="status idle" id="status"><span id="statusText">جاهز</span><span class="meta" id="statusMeta"></span></div>
+  <div class="block" id="stdoutBlock" hidden><h2>المخرجات</h2><pre id="stdout"></pre></div>
+  <div class="block err" id="stderrBlock" hidden><h2>أخطاء وقت التشغيل</h2><pre id="stderr"></pre></div>
+  <div class="block err" id="compileBlock" hidden><h2>رسائل المترجم (Compiler)</h2><pre id="compile"></pre></div>
+</section>
+
+<p class="privacy">الكود بيتبعت لسيرفر خارجي (Judge0) علشان يتنفّذ، ومش بيتخزن عندنا. آخر كود محفوظ في المتصفح بس.</p>
+
+<div class="toast" id="toast"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
